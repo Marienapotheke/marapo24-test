@@ -1,5 +1,9 @@
 # MARAPO24 – freigegebener Betriebsstand
 
+## Freigegeben, Veröffentlichung in Vorbereitung: Betriebsverbesserungen – 04.12.2026
+
+Betreiberfreigabe ausdrücklich erteilt für Wiederaktivierung „Golf Silber“, eindeutige reguläre Vorbereitungen samt Freigabe leerer Touren, getrennte Cusanus-Abrechnung nur bei kassiertem Geld, automatischen Serverabgleich beim Entsperren, heutiges Datum nach erneuter Anmeldung sowie getrennte verschlüsselte Kundenfotos mit ausschließlicher Büroansicht. Additive neue Archivtabellen und Schutzregeln erforderlich; vor Veröffentlichung Gesamtprüfung und frische verschlüsselte Sicherung mit isoliertem Restore. [Details, Schutz und Prüfungen](dezember-verbesserungen-2026-12-04.md). Der nachfolgende dokumentierte Betriebsstand bleibt bis zur geprüften Veröffentlichung live.
+
 ## Herkunftsapotheke nach Zustellabschluss korrigieren – 24.11.2026, aktueller Betriebsstand
 
 Nach ausdrücklicher Betreiberfreigabe „ja“ veröffentlicht: Code `e15f7c8d2866b487c267881809d188451edccf6c`; [GitHub-Gesamtprüfung 45409696379](https://github.com/Marienapotheke/marapo24-test/actions/runs/45409696379) erfolgreich mit 210 Prüfungen (36 Grundprüfungen, 17 Emulatorprüfungen, ein v3-Browserablauf, 127 Backend-/PDFprüfungen, 22 Sicherungs-/Restore-/Retentionsprüfungen und sieben Cloudflare-Browserabläufe). Zusätzlich lokal 192 Prüfungen mit fiktiven Daten erfolgreich. Worker-Version `e1f2d975-0887-41a3-bb44-f43ecbd18053`.

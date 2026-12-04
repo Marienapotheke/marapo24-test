@@ -29,7 +29,8 @@ export async function enqueue(uid,input){
     let failure;
     r.onsuccess=()=>{
       const records=r.result.filter(x=>x?.kind==='pending'&&x.uid===uid);
-      if(records.some(x=>((x.input.action||'delivery')===(input.action||'delivery')||(['delivery','remove'].includes(x.input.action||'delivery')&&['delivery','remove'].includes(input.action||'delivery')))&&x.input.tourId===input.tourId&&x.input.stopId===input.stopId)){failure=Error('Für diesen Vorgang ist bereits ein Abschluss gespeichert.');tx.abort();return;}
+      if(input.action==='photo'&&(!input.sealedPhoto||Object.keys(input).some(k=>!['action','tourId','stopId','completionId','capturedAt','sealedPhoto'].includes(k)))){failure=Error('Kundenfoto muss verschlüsselt gespeichert werden.');tx.abort();return;}
+      if(records.some(x=>input.action==='photo'?x.input.completionId===input.completionId:((x.input.action||'delivery')===(input.action||'delivery')||(['delivery','remove'].includes(x.input.action||'delivery')&&['delivery','remove'].includes(input.action||'delivery')))&&x.input.tourId===input.tourId&&x.input.stopId===input.stopId)){failure=Error('Für diesen Vorgang ist bereits ein Abschluss gespeichert.');tx.abort();return;}
       if(records.length>=200){failure=Error('200 Abschlüsse warten auf Übertragung. Bitte zuerst synchronisieren.');tx.abort();return;}
       const sequence=1+records.reduce((maximum,x)=>Math.max(maximum,x.sequence||0),0);
       s.put({kind:'pending',uid,input,error:null,sequence},`pending:${uid}:${input.completionId}`);

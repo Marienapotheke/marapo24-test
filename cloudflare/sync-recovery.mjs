@@ -7,11 +7,11 @@ export async function drainQueue({list,send,accepted,acknowledge,recordError,val
  outer:while(valid()&&online()){
   const items=(await list()).filter(item=>!attempted.has(item.input.completionId));if(!items.length)break;
   for(const item of items){
-   if(!valid()||!online())break outer;const input=item.input;attempted.add(input.completionId);if(blocked.has(input.tourId))continue;
+   if(!valid()||!online())break outer;const input=item.input;attempted.add(input.completionId);if(blocked.has(input.tourId)&&input.action!=='photo')continue;
    try{const result=await send(item),confirmation=input.action==='start'?'started':input.action==='finish'?'finished':'completed';
     if(result?.[confirmation]!==true)throw Object.assign(Error('Serverbestätigung fehlt. Vorgang bleibt auf diesem Gerät und wird erneut übertragen.'),{code:'unavailable'});
     if(!valid())break outer;await accepted(item);if(!valid())break outer;await acknowledge(item);
-   }catch(error){if(!valid())break outer;await recordError(item,error);if(transient.has(error.code))break outer;blocked.add(input.tourId);}
+   }catch(error){if(!valid())break outer;await recordError(item,error);if(input.action==='photo')continue;if(transient.has(error.code))break outer;blocked.add(input.tourId);}
   }
  }
 }
@@ -21,9 +21,11 @@ export function installSyncRecovery({sync,refresh,active,onError,win=window,doc=
  let running=false,again=false,stopped=false;
  const enabled=()=>!stopped&&!doc.hidden&&active();
  async function run(){if(!enabled())return;if(running){again=true;return;}running=true;
-  try{try{await sync();}catch(error){onError(error);}if(enabled())try{await refresh();}catch(error){onError(error);}}
+  // An upload or a device-storage operation suspended by Android must not
+  // prevent reading the server's current tour status on unlock.
+  try{await Promise.all([sync,refresh].map(operation=>withinDeadline(operation,25000).catch(onError)));}
   finally{running=false;if(again){again=false;if(enabled())queueMicrotask(run);}}
  }
- const visible=()=>{if(!doc.hidden)void run();};const events=['online','focus','pageshow'];for(const name of events)win.addEventListener(name,visible);doc.addEventListener('visibilitychange',visible);const timer=setInterval(run,interval);
- return {run,stop(){stopped=true;clearInterval(timer);for(const name of events)win.removeEventListener(name,visible);doc.removeEventListener('visibilitychange',visible);}};
+ const visible=()=>{if(!doc.hidden)void run();};const events=['online','focus','pageshow'];for(const name of events)win.addEventListener(name,visible);doc.addEventListener('visibilitychange',visible);doc.addEventListener('resume',visible);const timer=setInterval(run,interval);
+ return {run,stop(){stopped=true;clearInterval(timer);for(const name of events)win.removeEventListener(name,visible);doc.removeEventListener('visibilitychange',visible);doc.removeEventListener('resume',visible);}};
 }

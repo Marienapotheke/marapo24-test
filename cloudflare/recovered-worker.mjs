@@ -1,3 +1,6 @@
+import {releaseEmptyTour} from './release-empty-tour.mjs';
+import {regularName,namedRegularTour,preparedRegular} from './regular-tour-links.mjs';
+import {cusanusSettlement,customerPhoto} from './december-additions.mjs';
 import {correctPackageOrigin} from './origin-correction.mjs';
 import {tourStartPhone} from './tour-workflow.mjs';
 import {correctTourOdometer,applyOdometerCorrections,odometerHistory,effectiveOdometer} from './tour-odometer.mjs';
@@ -378,7 +381,7 @@ async function Et(e, t, n, i) {
  AND driver_id IS ?
  AND EXISTS(SELECT 1 FROM users WHERE uid=? AND active=1 AND EXISTS(SELECT 1 FROM json_each(users.roles) WHERE value IN('office','driver')))
  AND NOT EXISTS(SELECT 1 FROM proofs WHERE tour_id=tours.id)
- AND NOT EXISTS(SELECT 1 FROM cash_settlements WHERE tour_id=tours.id)
+ AND NOT EXISTS(SELECT 1 FROM signed_accounting_tours WHERE tour_id=tours.id)
  AND NOT EXISTS(SELECT 1 FROM stops WHERE tour_id=tours.id AND (status!='offen' OR proof_id IS NOT NULL))`).bind(r.id, t, i.baseRevision, r.driver_id, t).run()).meta.changes < 1 && a("failed-precondition", "Tour wurde inzwischen ge\xE4ndert oder \xFCbernommen. Bitte neu laden."), { deleted: true }) : { deleted: true };
 }
 __name(Et, "Et");
@@ -430,7 +433,7 @@ async function ht(e, t, n, i, r) {
   let c = await e.prepare("SELECT * FROM stops WHERE id=? AND tour_id=?").bind(I(r.stopId), d.id).first();
   c || a("not-found", "P\xE4ckchen fehlt.");
   let l = (await e.prepare("SELECT * FROM delivery_amendments WHERE stop_id=? ORDER BY revision").bind(c.id).all()).results;
-  (l.some((D) => D.kind === "reopen") || r.baseRevision !== (l.at(-1)?.revision || 0)) && a("failed-precondition", "P\xE4ckchen inzwischen korrigiert. Bitte neu laden."), await e.prepare("SELECT 1 FROM cash_settlements WHERE tour_id=?").bind(d.id).first() && a("failed-precondition", "Bereits abgerechnete Fahrten k\xF6nnen nicht korrigiert werden.");
+  (l.some((D) => D.kind === "reopen") || r.baseRevision !== (l.at(-1)?.revision || 0)) && a("failed-precondition", "P\xE4ckchen inzwischen korrigiert. Bitte neu laden."), await e.prepare("SELECT 1 FROM signed_accounting_tours WHERE tour_id=?").bind(d.id).first() && a("failed-precondition", "Bereits abgerechnete Fahrten k\xF6nnen nicht korrigiert werden.");
   let u = JSON.parse(c.data), E = c.proof_id ? JSON.parse((await e.prepare("SELECT data FROM proofs WHERE id=?").bind(c.proof_id).first()).data) : null;
   E?.removed && a("failed-precondition", "Entfernte P\xE4ckchen bleiben als Entfernungsnachweis erhalten.");
   let p = l.filter((D) => D.kind === "money" && D.proof_id === c.proof_id).at(-1), g = p ? JSON.parse(p.data) : E || { ...u, collectedCents: 0 }, h = O(r.reason, 240, true);
@@ -554,7 +557,7 @@ async function It(e, { policy: t, now: n = /* @__PURE__ */ new Date() } = {}) {
     if (!l?.sql?.includes("BEFORE DELETE ON cash_settlements") || !l.sql.includes("RAISE(ABORT,'immutable cash settlement')")) throw Error("Unexpected cash archive protection; cleanup stopped");
   }
   let o = Ue(n), s = Nr(o, r), d = new Set((await e.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).results.map((l) => l.name));
-  for (let [l, u, E, p] of [["tour_odometer_corrections", "retention_at", "odometer_immutable_delete", "immutable odometer correction"], ["delivery_amendments", "retention_at", "amendment_immutable_delete", "immutable amendment"], ["tour_assignments", "retention_at", "assignment_immutable_delete", "immutable assignment"], ["tour_handover_offers", "created_at", null, null], ["work_starts", "started_at", null, null]]) d.has(l) && (E && s.push(["DROP TRIGGER " + E, []]), s.push(["DELETE FROM " + l + " WHERE " + u + " < ?", [o]]), E && s.push(["CREATE TRIGGER " + E + " BEFORE DELETE ON " + l + " BEGIN SELECT RAISE(ABORT,'" + p + "'); END", []]));
+  for (let [l, u, E, p] of [["cusanus_settlements","retention_at","cusanus_immutable_delete","immutable cusanus settlement"],["customer_photos","retention_at","customer_photo_immutable_delete","immutable customer photo"],["tour_odometer_corrections", "retention_at", "odometer_immutable_delete", "immutable odometer correction"], ["delivery_amendments", "retention_at", "amendment_immutable_delete", "immutable amendment"], ["tour_assignments", "retention_at", "assignment_immutable_delete", "immutable assignment"], ["tour_handover_offers", "created_at", null, null], ["work_starts", "started_at", null, null]]) d.has(l) && (E && s.push(["DROP TRIGGER " + E, []]), s.push(["DELETE FROM " + l + " WHERE " + u + " < ?", [o]]), E && s.push(["CREATE TRIGGER " + E + " BEFORE DELETE ON " + l + " BEGIN SELECT RAISE(ABORT,'" + p + "'); END", []]));
   let c = await e.batch(s.map(([l, u]) => u.length ? e.prepare(l).bind(...u) : e.prepare(l)));
   return { checkedAt: n.toISOString(), cutoff: o, maximumLiveDays: 364, deleted: { proofs: c[1].meta.changes, stops: c[3].results?.length ?? c[3].meta.changes, tourOrders: c[4].meta.changes, tours: c[5].meta.changes, customers: c[6].meta.changes, addressLocations: c[7].meta.changes, cashSettlements: r ? c[10].meta.changes : 0 } };
 }
@@ -627,7 +630,7 @@ var wr = /* @__PURE__ */ __name((e, t, n) => {
   let i = e + t - n, r = Math.abs(i - e), o = Math.abs(i - t), s = Math.abs(i - n);
   return r <= o && r <= s ? e : o <= s ? t : n;
 }, "wr");
-async function Ee(e, { photo: t = false } = {}) {
+async function Ee(e, { photo: t = false, documentPhoto = false } = {}) {
   (typeof e != "string" || e.length > (t ? 8e5 : 18e4) || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(e)) && a("invalid-argument", "Bild pr\xFCfen.");
   let n = Buffer.from(e.slice(22), "base64");
   (n.length < 45 || n.toString("base64") !== e.slice(22) || !n.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) && a("invalid-argument", "PNG pr\xFCfen.");
@@ -637,7 +640,7 @@ async function Ee(e, { photo: t = false } = {}) {
     let m = n.readUInt32BE(i), A = i + 12 + m;
     A > n.length && a("invalid-argument", "PNG besch\xE4digt.");
     let N = n.toString("ascii", i + 4, i + 8), f = n.subarray(i + 8, i + 8 + m);
-    Or(n.subarray(i + 4, i + 8 + m)) !== n.readUInt32BE(i + 8 + m) && a("invalid-argument", "PNG besch\xE4digt."), !d && N !== "IHDR" && a("invalid-argument", "PNG-Kopf fehlt."), N === "IHDR" ? ((d || m !== 13) && a("invalid-argument", "PNG-Kopf pr\xFCfen."), d = true, r = f.readUInt32BE(0), o = f.readUInt32BE(4), (r < 1 || r > (t ? 640 : 600) || o < 1 || o > (t ? 640 : 150)) && a("invalid-argument", "Bildabmessungen zu gro\xDF."), (f[8] !== 8 || ![2, 6].includes(f[9]) || f[10] !== 0 || f[11] !== 0 || f[12] !== 0) && a("invalid-argument", "Unterschrift bitte in der App erfassen."), s = f[9] === 6 ? 4 : 3) : N === "IDAT" ? (l && a("invalid-argument", "PNG-Reihenfolge pr\xFCfen."), c = true, p.push(f), E += m) : N === "IEND" ? ((!c || m !== 0 || A !== n.length) && a("invalid-argument", "PNG-Abschluss pr\xFCfen."), u = true) : ((!["sRGB", "gAMA", "cHRM", "pHYs", "sBIT"].includes(N) || m > 32) && a("invalid-argument", "PNG-Zusatzdaten nicht zul\xE4ssig."), c && (l = true)), i = A;
+    Or(n.subarray(i + 4, i + 8 + m)) !== n.readUInt32BE(i + 8 + m) && a("invalid-argument", "PNG besch\xE4digt."), !d && N !== "IHDR" && a("invalid-argument", "PNG-Kopf fehlt."), N === "IHDR" ? ((d || m !== 13) && a("invalid-argument", "PNG-Kopf pr\xFCfen."), d = true, r = f.readUInt32BE(0), o = f.readUInt32BE(4), (r < 1 || r > (t ? documentPhoto ? 1280 : 640 : 600) || o < 1 || o > (t ? documentPhoto ? 1280 : 640 : 150)) && a("invalid-argument", "Bildabmessungen zu gro\xDF."), (f[8] !== 8 || ![2, 6].includes(f[9]) || f[10] !== 0 || f[11] !== 0 || f[12] !== 0) && a("invalid-argument", "Unterschrift bitte in der App erfassen."), s = f[9] === 6 ? 4 : 3) : N === "IDAT" ? (l && a("invalid-argument", "PNG-Reihenfolge pr\xFCfen."), c = true, p.push(f), E += m) : N === "IEND" ? ((!c || m !== 0 || A !== n.length) && a("invalid-argument", "PNG-Abschluss pr\xFCfen."), u = true) : ((!["sRGB", "gAMA", "cHRM", "pHYs", "sBIT"].includes(N) || m > 32) && a("invalid-argument", "PNG-Zusatzdaten nicht zul\xE4ssig."), c && (l = true)), i = A;
   }
   (!u || !E) && a("invalid-argument", "PNG unvollst\xE4ndig.");
   let g = Buffer.concat(p, E), h = r * s, v = (h + 1) * o, _;
@@ -759,7 +762,7 @@ async function Ht(e, t, n, i) {
   } else (_ !== void 0 || T !== void 0) && a("invalid-argument", "Zahlung erst bei Zustellung erfassen.");
   let y = (/* @__PURE__ */ new Date()).toISOString(), j = Object.fromEntries(Object.keys(m).map((U) => [U, u[U]]));
   f && (j.cents = f.cents);
-  let Fe = { by: t, actorName: n.displayName, at: y, afterDelivery: !!l.proof_id, before: j, after: m, ...N ? { paymentBefore: f, paymentAfter: { cents: N.cents, collectedCents: N.collectedCents, collectionReason: N.collectionReason } } : {} }, tr = e.prepare("UPDATE stops SET data=? WHERE id=? AND tour_id=? AND COALESCE(json_extract(data,'$._editVersion'),0)=? AND status=? AND proof_id IS ? AND COALESCE((SELECT max(revision) FROM delivery_amendments WHERE stop_id=stops.id),0)=? AND NOT EXISTS(SELECT 1 FROM cash_settlements WHERE tour_id=stops.tour_id) AND NOT EXISTS(SELECT 1 FROM delivery_amendments WHERE stop_id=stops.id AND kind='reopen') AND EXISTS(SELECT 1 FROM tours t JOIN users u ON u.uid=? WHERE t.id=stops.tour_id AND u.active=1 AND ((t.status='open' AND (EXISTS(SELECT 1 FROM json_each(u.roles) WHERE value='office') OR (t.driver_id=u.uid AND EXISTS(SELECT 1 FROM json_each(u.roles) WHERE value='driver')))) OR (t.status='running' AND t.driver_id=u.uid AND (EXISTS(SELECT 1 FROM json_each(u.roles) WHERE value='driver') OR (EXISTS(SELECT 1 FROM json_each(u.roles) WHERE value='office') AND EXISTS(SELECT 1 FROM self_delivery_tours m WHERE m.tour_id=t.id AND m.office_uid=u.uid)))))) RETURNING id").bind(JSON.stringify({ ...m, ...(u._routeManual===true&&u.street===m.street&&u.postalCode===m.postalCode&&u.city===m.city?{_routeManual:true}:{}), _editVersion: d + 1, _corrections: [...A, Fe] }), s, o, d, l.status, l.proof_id, p, t), rr = e.prepare("INSERT INTO tour_orders(tour_id,stop_ids,revision,updated_at) SELECT ?,COALESCE((SELECT json_group_array(id) FROM (SELECT id FROM stops WHERE tour_id=? AND status='offen' ORDER BY created_at,id)),'[]'),1,? WHERE changes()=1 ON CONFLICT(tour_id) DO UPDATE SET revision=tour_orders.revision+1,updated_at=excluded.updated_at").bind(o, o, y), Ye = [tr, rr];
+  let Fe = { by: t, actorName: n.displayName, at: y, afterDelivery: !!l.proof_id, before: j, after: m, ...N ? { paymentBefore: f, paymentAfter: { cents: N.cents, collectedCents: N.collectedCents, collectionReason: N.collectionReason } } : {} }, tr = e.prepare("UPDATE stops SET data=? WHERE id=? AND tour_id=? AND COALESCE(json_extract(data,'$._editVersion'),0)=? AND status=? AND proof_id IS ? AND COALESCE((SELECT max(revision) FROM delivery_amendments WHERE stop_id=stops.id),0)=? AND NOT EXISTS(SELECT 1 FROM signed_accounting_tours WHERE tour_id=stops.tour_id) AND NOT EXISTS(SELECT 1 FROM delivery_amendments WHERE stop_id=stops.id AND kind='reopen') AND EXISTS(SELECT 1 FROM tours t JOIN users u ON u.uid=? WHERE t.id=stops.tour_id AND u.active=1 AND ((t.status='open' AND (EXISTS(SELECT 1 FROM json_each(u.roles) WHERE value='office') OR (t.driver_id=u.uid AND EXISTS(SELECT 1 FROM json_each(u.roles) WHERE value='driver')))) OR (t.status='running' AND t.driver_id=u.uid AND (EXISTS(SELECT 1 FROM json_each(u.roles) WHERE value='driver') OR (EXISTS(SELECT 1 FROM json_each(u.roles) WHERE value='office') AND EXISTS(SELECT 1 FROM self_delivery_tours m WHERE m.tour_id=t.id AND m.office_uid=u.uid)))))) RETURNING id").bind(JSON.stringify({ ...m, ...(u._routeManual===true&&u.street===m.street&&u.postalCode===m.postalCode&&u.city===m.city?{_routeManual:true}:{}), _editVersion: d + 1, _corrections: [...A, Fe] }), s, o, d, l.status, l.proof_id, p, t), rr = e.prepare("INSERT INTO tour_orders(tour_id,stop_ids,revision,updated_at) SELECT ?,COALESCE((SELECT json_group_array(id) FROM (SELECT id FROM stops WHERE tour_id=? AND status='offen' ORDER BY created_at,id)),'[]'),1,? WHERE changes()=1 ON CONFLICT(tour_id) DO UPDATE SET revision=tour_orders.revision+1,updated_at=excluded.updated_at").bind(o, o, y), Ye = [tr, rr];
   if (N) {
     let U = crypto.randomUUID(), he = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(i))))).map((_e) => _e.toString(16).padStart(2, "0")).join("");
     Ye.push(e.prepare("INSERT INTO delivery_amendments SELECT ?,?,?,?,?,?,'money',?,?,?,? WHERE changes()=1").bind(U, o, s, l.proof_id, t, p + 1, JSON.stringify(N), he, y, l.completed_at || l.created_at));
@@ -1030,10 +1033,11 @@ async function kr(e, t, n, i) {
   let u = {};
   for (let f of d) u[f.id] = [];
   for (let f of l) if(u[f.tour_id]){const stop=er(f);if(o!=='office'){const origins=stop.packageCorrections.filter(row=>row.kind==='origin');if(origins.length)stop.packageCorrections=origins;else delete stop.packageCorrections;}u[f.tour_id].push(stop);}
-  let E = await B(e, o === "office" ? "SELECT * FROM vehicles LIMIT 101" : "SELECT * FROM vehicles WHERE active=1 LIMIT 101"), p = o === "office" ? await B(e, "SELECT * FROM users WHERE active=1 AND EXISTS(SELECT 1 FROM json_each(users.roles) WHERE value IN ('driver','office')) LIMIT 101") : [], g = await B(e, "SELECT t.id,t.regular_type,t.driver_id,t.status,u.display_name AS owner_name FROM tours t LEFT JOIN users u ON u.uid=t.driver_id WHERE t.date=? AND t.regular_type IS NOT NULL", o === "office" ? r : b()), h = (w(n, "driver") || o === "office" ? Ne(o === "office" ? r : b()) : []).map((f) => {
-    let y = g.find((j) => j.regular_type === f.id);
-    return { ...f, date: b(), reserved: !!y?.driver_id, prepared: !!y, status: y?.status || "open", mine: y?.driver_id === t, ownerId: y?.driver_id || null, ownerName: y?.owner_name || "", canTakeOver: !!y?.driver_id && y.driver_id !== t && y.status === "open", tourId: y?.id || null };
+  let E = await B(e, o === "office" ? "SELECT * FROM vehicles LIMIT 101" : "SELECT * FROM vehicles WHERE active=1 LIMIT 101"), p = o === "office" ? await B(e, "SELECT * FROM users WHERE active=1 AND EXISTS(SELECT 1 FROM json_each(users.roles) WHERE value IN ('driver','office')) LIMIT 101") : [], g = await B(e, "SELECT t.id,t.type,t.regular_type,t.driver_id,t.status,u.display_name AS owner_name FROM tours t LEFT JOIN users u ON u.uid=t.driver_id WHERE t.date=? AND NOT EXISTS(SELECT 1 FROM self_delivery_tours m WHERE m.tour_id=t.id)", o === "office" ? r : b()), h = (w(n, "driver") || o === "office" ? Ne(o === "office" ? r : b()) : []).map((f) => {
+    const matches=g.filter(j=>j.regular_type===f.id||j.regular_type===null&&regularName(j.type)===f.id);let y=matches[0];
+    return { ...f, date: b(), reserved: !!y?.driver_id, prepared: !!y, conflict:matches.length>1, status: matches.length>1?"conflict":y?.status || "open", mine: y?.driver_id === t, ownerId: y?.driver_id || null, ownerName: y?.owner_name || "", canTakeOver: !!y?.driver_id && y.driver_id !== t && y.status === "open", tourId: y?.id || null };
   }), v = w(n, "driver") ? await B(e, "SELECT t.id,t.type,t.date,t.driver_id AS ownerId,u.display_name AS ownerName FROM tours t LEFT JOIN users u ON u.uid=t.driver_id WHERE t.date=? AND t.regular_type IS NULL AND (t.driver_id IS NULL OR t.driver_id!=?) AND t.status='open' AND NOT EXISTS(SELECT 1 FROM self_delivery_tours m WHERE m.tour_id=t.id) LIMIT 101", b(), t) : [];
+  v=v.filter(f=>!regularName(f.type));
   await _t(e, d.map((f) => f.id), u);
   let _ = {};
   for (let f of Object.values(u).flat()) !f.voided && f.status === "zugestellt" && (_[f.origin] = (_[f.origin] || 0) + J(f));
@@ -1043,6 +1047,11 @@ async function kr(e, t, n, i) {
   for (let f of T) {
     let y = m.get(f.id);
     y && (f.cashSettlement = { collectedCents: y.collected_cents, signerName: y.signer_name, completedAt: y.completed_at });
+  }
+  if(d.length){
+    const ids=JSON.stringify(d.map(f=>f.id)),receipts=(await e.prepare("SELECT tour_id,collected_cents,json_extract(data,'$.signerName') signer_name,json_extract(data,'$.completedAt') completed_at FROM cusanus_settlements WHERE tour_id IN(SELECT value FROM json_each(?))").bind(ids).all()).results;
+    for(const tour of T){const receipt=receipts.find(x=>x.tour_id===tour.id);if(receipt)tour.cusanusSettlement={collectedCents:receipt.collected_cents,signerName:receipt.signer_name,completedAt:receipt.completed_at};tour.accountingLocked=!!(tour.cashSettlement||tour.cusanusSettlement);}
+    {const photos=(await e.prepare('SELECT id,tour_id,stop_id,captured_at,stored_at FROM customer_photos WHERE tour_id IN(SELECT value FROM json_each(?))').bind(ids).all()).results;for(const photo of photos){const stop=u[photo.tour_id]?.find(x=>x.id===photo.stop_id);if(stop){stop.customerPhotoCount=(stop.customerPhotoCount||0)+1;if(o==='office')(stop.customerPhotos??=[]).push({id:photo.id,capturedAt:photo.captured_at,storedAt:photo.stored_at});}}}
   }
   await $t(e, T, u), await pt(e, T);
   try{await applyOdometerCorrections(e,T);}catch(error){if(error instanceof odometerPolicy.PolicyError)a(error.code,error.message);throw error;}
@@ -1062,11 +1071,16 @@ async function Hr(e, t, n, i, r, o) {
   if (["saveCashSettlement", "downloadCashSettlement"].includes(i)) return Ft(e, t, n, i, r, o);
   if (i === "removeProtectedPackage") return kt(e, t, n, r, o);
   if (i === "updatePackage" || i === "deletePackage") return Wt(e, t, n, i, r);
+  if(i==='releaseEmptyTour'){try{return await releaseEmptyTour(e,t,n,r);}catch(error){if(error instanceof odometerPolicy.PolicyError)a(error.code,error.message);throw error;}}
+  if (['saveCusanusSettlement','downloadCusanusSettlement','saveCustomerPhoto','downloadCustomerPhoto'].includes(i)) {
+    try {const deps={open:q,validate:(image,options)=>Ee(image,{...options,...i.includes('CustomerPhoto')?{documentPhoto:true}:{}}),key:o.DELIVERY_PROOF_PRIVATE_KEY};return i.includes('Cusanus')?await cusanusSettlement(e,t,n,i,r,deps):await customerPhoto(e,t,n,i,r,deps);}catch(error){if(error instanceof odometerPolicy.PolicyError)a(error.code,error.message);throw error;}
+  }
+  if(i==='createSpecialTour'){R(r,['date','type','additionalTrip']);if(r.additionalTrip!==undefined&&typeof r.additionalTrip!=='boolean')a('invalid-argument','Zusätzliche Fahrt prüfen.');if(r.additionalTrip!==true)try{const regular=namedRegularTour(r.type,r.date);if(regular){i='prepareRegularTour';r={date:r.date,typeId:regular.id};}}catch(error){if(error instanceof odometerPolicy.PolicyError)a(error.code,error.message);throw error;}}
   if (i === "prepareRegularTour") {
     C(n, "office"), R(r, ["date", "typeId"]);
     let s = Ne(r.date).find((l) => l.id === r.typeId);
     s || a("invalid-argument", "Regul\xE4re Tour f\xFCr diesen Tag ausw\xE4hlen.");
-    let d = await L(e, "SELECT id FROM tours WHERE date=? AND regular_type=?", r.date, r.typeId);
+    let d;try{d=await preparedRegular(e,r.date,r.typeId);}catch(error){if(error instanceof odometerPolicy.PolicyError)a(error.code,error.message);throw error;}
     if (d) return { tourId: d.id };
     let c = crypto.randomUUID();
     try {
@@ -1082,7 +1096,7 @@ async function Hr(e, t, n, i, r, o) {
     C(n, "driver"), R(r, ["date", "typeId", "workflowVersion"]), r.date !== b() && a("failed-precondition", "Touren k\xF6nnen nur f\xFCr den heutigen Tag \xFCbernommen werden.");
     let s = Ne(r.date).find((l) => l.id === r.typeId);
     s || a("invalid-argument", "Diese Tour findet heute nicht statt.");
-    let d = await L(e, "SELECT * FROM tours WHERE date=? AND regular_type=?", r.date, r.typeId);
+    let d;try{d=await preparedRegular(e,r.date,r.typeId);}catch(error){if(error instanceof odometerPolicy.PolicyError)a(error.code,error.message);throw error;}
     if ((!d || d.workflow_version >= 2) && r.workflowVersion !== 2 && a("failed-precondition", "Vor neuer Tour aktuelle App im WLAN neu \xF6ffnen."), d) {
       if (d.driver_id === t) return { tourId: d.id };
       if (!d.driver_id && (await P(e, `UPDATE tours SET driver_id=? WHERE id=? AND driver_id IS NULL AND status='open' AND ${Ge}`, t, d.id, t)).meta.changes === 1) return { tourId: d.id };
@@ -1102,8 +1116,8 @@ async function Hr(e, t, n, i, r, o) {
     return (await e.batch([e.prepare("INSERT INTO tours(id,date,type,driver_id,created_by,status,created_at,workflow_version) SELECT ?,?,?,?,?,'open',?,2 WHERE EXISTS(SELECT 1 FROM users WHERE uid=? AND active=1 AND EXISTS(SELECT 1 FROM json_each(users.roles) WHERE value='office'))").bind(d, r.date, s, t, t, z(), t), e.prepare("INSERT INTO self_delivery_tours SELECT id,driver_id FROM tours WHERE id=? AND driver_id=?").bind(d, t)]))[0].meta.changes !== 1 && a("permission-denied", "B\xFCrozugang nicht mehr freigegeben."), { tourId: d };
   }
   if (i === "createSpecialTour") {
-    C(n, "office"), R(r, ["date", "type"]), Te(r.date);
-    let s = O(r.type, 90, true), d = crypto.randomUUID();
+    C(n, "office"), R(r, ["date", "type", "additionalTrip"]), Te(r.date);if(r.additionalTrip!==undefined&&typeof r.additionalTrip!=="boolean")a("invalid-argument","Zusätzliche Fahrt prüfen.");
+    let s = O(r.type, 90, true), d = crypto.randomUUID();if(r.additionalTrip===true)s="Zusatzfahrt · "+s;
     return (await P(e, "INSERT INTO tours(id,date,type,created_by,status,created_at,workflow_version) SELECT ?,?,?,?,'open',?,2 WHERE EXISTS(SELECT 1 FROM users WHERE uid=? AND active=1 AND EXISTS(SELECT 1 FROM json_each(users.roles) WHERE value='office'))", d, r.date, s, t, z(), t)).meta.changes !== 1 && a("permission-denied", "Berechtigung wurde ge\xE4ndert."), { tourId: d };
   }
   if (i === "claimSpecialTour") {

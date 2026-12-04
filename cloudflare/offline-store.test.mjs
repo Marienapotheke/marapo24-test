@@ -1,0 +1,8 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {indexedDB} from 'fake-indexeddb';
+globalThis.indexedDB=indexedDB;const store=await import('./offline-store.mjs');
+test('extended photo queue preserves legacy delivery/removal exclusivity, ordering, exact ciphertext, account isolation and acknowledgement',async()=>{
+ const box={version:1,keyId:'fictional-key',wrappedKey:'ZmFrZQ==',iv:'ZmFrZQ==',ciphertext:'ZW5jcnlwdGVk'},photo=id=>({action:'photo',tourId:'tour',stopId:'stop',completionId:id,capturedAt:new Date().toISOString(),sealedPhoto:box});
+ await assert.rejects(store.enqueue('driver',{...photo('invalid'),photo:'plaintext'}));await store.enqueue('driver',photo('photo-one'));await store.enqueue('driver',photo('photo-two'));await assert.rejects(store.enqueue('driver',photo('photo-one')));
+ const legacy={tourId:'tour',stopId:'stop',completionId:'legacy',status:'zugestellt',sealedSignature:box};await store.enqueue('driver',legacy);await assert.rejects(store.enqueue('driver',{...legacy,completionId:'duplicate'}));await assert.rejects(store.enqueue('driver',{action:'remove',tourId:'tour',stopId:'stop',completionId:'remove',sealedSignature:box}));await assert.rejects(store.enqueue('driver',{...photo('bad'),signature:'plaintext'}));
+ const pending=await store.pending('driver');assert.deepEqual(pending.map(x=>x.input.completionId),['photo-one','photo-two','legacy']);assert.deepEqual(pending[0].input.sealedPhoto,box);assert.equal(JSON.stringify(pending).includes('plaintext'),false);assert.equal((await store.pending('other')).length,0);await store.acknowledge('driver','photo-one');assert.deepEqual((await store.pending('driver')).map(x=>x.input.completionId),['photo-two','legacy']);
+});

@@ -13,7 +13,7 @@ export async function correctTourOdometer(db,uid,profile,input){
  if(existing){if(existing.actor_uid!==uid||existing.fingerprint!==fingerprint)fail('already-exists','Korrekturkennung bereits verwendet.');return {saved:true};}
  const tour=await db.prepare('SELECT * FROM tours WHERE id=?').bind(input.tourId).first();if(!tour)fail('not-found','Tour fehlt.');if(tour.driver_id!==uid)fail('permission-denied','Tour nicht zugewiesen.');if(tour.created_at<cutoffFor())fail('failed-precondition','Aufbewahrungsfrist dieser Tour ist abgelaufen.');
  if(await db.prepare('SELECT 1 FROM self_delivery_tours WHERE tour_id=?').bind(tour.id).first())fail('failed-precondition','Bei Mitarbeiter-Mitnahme keine Kilometerkorrektur.');
- if(await db.prepare('SELECT 1 FROM cash_settlements WHERE tour_id=?').bind(tour.id).first())fail('failed-precondition','Diese Tour ist bereits abgerechnet.');
+ if(await db.prepare('SELECT 1 FROM signed_accounting_tours WHERE tour_id=?').bind(tour.id).first())fail('failed-precondition','Diese Tour ist bereits abgerechnet.');
  if(input.kind==='start'?tour.status!=='running':tour.status!=='finished')fail('failed-precondition',input.kind==='start'?'Startkilometer nur während der laufenden Tour korrigieren.':'Endkilometer erst nach Tourende und vor der Abrechnung korrigieren.');
  const history=await odometerHistory(db,tour.id),previous=effectiveOdometer(tour,history,input.kind);
  if(input.baseRevision!==(history.at(-1)?.revision||0))fail('failed-precondition','Kilometer inzwischen korrigiert. Bitte neu laden.');
