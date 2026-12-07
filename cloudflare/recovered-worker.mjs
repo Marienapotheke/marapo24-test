@@ -1,3 +1,4 @@
+import {packageTransferTargets,transferPackage} from './package-transfer.mjs';
 import {releaseEmptyTour} from './release-empty-tour.mjs';
 import {regularName,namedRegularTour,preparedRegular} from './regular-tour-links.mjs';
 import {cusanusSettlement,customerPhoto} from './december-additions.mjs';
@@ -774,7 +775,7 @@ async function Pt(e, t) {
   let n = await e.prepare("SELECT data FROM stops WHERE id=? AND tour_id=?").bind(t.stopId, t.tourId).first();
   if (!n) return { ...t, packageCorrections: [] };
   let { _editVersion: i, _corrections: r = [], _routeManual: routeMarker, ...o } = JSON.parse(n.data);
-  return { ...t, packageCorrections:r.map(({fingerprint,...entry})=>entry), currentPackage: o };
+  return { ...t, packageCorrections:r.filter(entry=>entry.kind!=='tour').map(({fingerprint,...entry})=>entry), currentPackage: o };
 }
 __name(Pt, "Pt");
 async function Wt(e, t, n, i, r) {
@@ -1009,7 +1010,7 @@ __name($e, "$e");
 function er(e) {
   if (!e) return null;
   let { _editVersion: t = 0, _corrections: n = [], _routeManual: routeManual=false, ...i } = JSON.parse(e.data);
-  return { id: e.id, ...i, parcelCount: Y(i.parcelCount), ...e.payment_data ? JSON.parse(e.payment_data) : {}, ...e.payment_data && JSON.parse(e.payment_data).removed === 1 ? { removed: true, cents: 0 } : {}, routeManual:e.status==='offen'&&routeManual===true, editVersion: t, correctionCount: n.length, packageCorrections:n.map(({fingerprint,...entry})=>entry), schemaVersion: 2, status: e.status, createdAt: e.created_at, proofId: e.proof_id, completedAt: e.completed_at };
+  return { id: e.id, ...i, parcelCount: Y(i.parcelCount), ...e.payment_data ? JSON.parse(e.payment_data) : {}, ...e.payment_data && JSON.parse(e.payment_data).removed === 1 ? { removed: true, cents: 0 } : {}, routeManual:e.status==='offen'&&routeManual===true, editVersion: t, correctionCount: n.filter(c=>c.kind!=='tour').length, packageCorrections:n.map(({fingerprint,...entry})=>entry), schemaVersion: 2, status: e.status, createdAt: e.created_at, proofId: e.proof_id, completedAt: e.completed_at };
 }
 __name(er, "er");
 async function me(e, t, n, i) {
@@ -1071,6 +1072,7 @@ async function Hr(e, t, n, i, r, o) {
   if (["saveCashSettlement", "downloadCashSettlement"].includes(i)) return Ft(e, t, n, i, r, o);
   if (i === "removeProtectedPackage") return kt(e, t, n, r, o);
   if (i === "updatePackage" || i === "deletePackage") return Wt(e, t, n, i, r);
+  if(['packageTransferTargets','transferPackage'].includes(i)){try{return i==='packageTransferTargets'?await packageTransferTargets(e,t,n,r):await transferPackage(e,t,n,r);}catch(error){if(error instanceof odometerPolicy.PolicyError)a(error.code,error.message);throw error;}}
   if(i==='releaseEmptyTour'){try{return await releaseEmptyTour(e,t,n,r);}catch(error){if(error instanceof odometerPolicy.PolicyError)a(error.code,error.message);throw error;}}
   if (['saveCusanusSettlement','downloadCusanusSettlement','saveCustomerPhoto','downloadCustomerPhoto'].includes(i)) {
     try {const deps={open:q,validate:(image,options)=>Ee(image,{...options,...i.includes('CustomerPhoto')?{documentPhoto:true}:{}}),key:o.DELIVERY_PROOF_PRIVATE_KEY};return i.includes('Cusanus')?await cusanusSettlement(e,t,n,i,r,deps):await customerPhoto(e,t,n,i,r,deps);}catch(error){if(error instanceof odometerPolicy.PolicyError)a(error.code,error.message);throw error;}

@@ -1,5 +1,9 @@
 # MARAPO24 – freigegebener Betriebsstand
 
+## Vorbereitet, noch nicht veröffentlicht: offene Päckchen umordnen – 07.12.2026
+
+Büro und zugewiesener Fahrer können ein offenes Päckchen vor Tourstart einer bereits vorhandenen, ebenfalls noch nicht gestarteten Tour desselben Tages zuordnen. Kennung, Lieferangaben, Betrag und Päckchenzahl bleiben erhalten; am Ende der Zieltour anfügen, übrige Reihenfolge erhalten. Online mit atomarem Versions-/Fahrer-/Startabgleich, Büroverlauf und Wiederholschutz nach verlorener Bestätigung. Geschützte Nachweise bleiben unverändert; keine Migration. [Details, Einschränkungen und Prüfungen](paeckchen-umordnen-2026-12-07.md). Veröffentlichung nach konkreter Betreiberfreigabe und frischer verschlüsselter Sicherung mit isoliertem Restore. Der nachfolgende Betriebsstand bleibt bis dahin live.
+
 ## Fahrzeuge, vorbereitete Touren, Cusanus-Abrechnung und Kundenfotos – 04.12.2026, aktueller Betriebsstand
 
 Nach ausdrücklicher Betreiberfreigabe veröffentlicht: Code `8ee7d929d046f99aade7295d68d1201e3ca2fdbd`; [GitHub-Gesamtprüfung 47351519272](https://github.com/Marienapotheke/marapo24-test/actions/runs/47351519272) erfolgreich mit 225 Prüfungen (36 Grundprüfungen, 17 Emulatorprüfungen, ein v3-Browserablauf, 139 Backend-/PDF-/Offlineprüfungen, 24 Sicherungs-/Restore-/Retentionsprüfungen und acht Cloudflare-Browserabläufe). Zusätzlich lokal 207 Prüfungen mit fiktiven Daten erfolgreich. Worker-Version `00422303-46ac-4a07-8357-cff0615f8661`.
