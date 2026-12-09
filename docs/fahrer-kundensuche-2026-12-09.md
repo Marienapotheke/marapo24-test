@@ -1,10 +1,10 @@
 # Kundensuche in der Fahrertour – 09.12.2026
 
-Vorbereitet auf `test-geschuetzte-zustellnachweise`, noch nicht veröffentlicht.
+Veröffentlicht am 09.12.2026 nach ausdrücklicher Betreiberfreigabe. Entwicklungszweig `test-geschuetzte-zustellnachweise`; main/v3 unverändert.
 
 Geprüfter Code `856c4065d4c99babea47478eeb4f112653ef9875`. [GitHub-Gesamtprüfung 48327134092](https://github.com/Marienapotheke/marapo24-test/actions/runs/48327134092) erfolgreich: 234 Prüfungen (36 Grundprüfungen, 17 Emulatorprüfungen, ein v3-Browserablauf, 146 Backend-/PDF-/Offlineprüfungen, 24 Sicherungs-/Restore-/Retentionsprüfungen, zehn Cloudflare-Browserabläufe). Lokal 216 erfolgreich; ein beim Start hängender bestehender Browserablauf wurde isoliert erfolgreich wiederholt. Mobilansicht anhand eines Screenshots mit fiktiven Personen geprüft.
 
-Veröffentlichungspaket `artifacts/marapo24-driver-search-20261209` mit 31 Dateien und SHA-256-Manifest vorbereitet. Gegenüber dem bestätigten Live-Paket ändern sich ausschließlich `assets/app.mjs`, `assets/sw.js` und die Paketbeschreibung; ausführbares Backend bytegleich. Kein Deployment, keine produktive Migration und keine künstlichen Produktivdaten. Die eingefrorene Paketbeschreibung entspricht dem geprüften Code vor diesem ergänzenden Prüfbericht.
+Veröffentlichungspaket `artifacts/marapo24-driver-search-20261209` mit 31 Dateien und SHA-256-Manifest vorbereitet. Gegenüber dem bestätigten Live-Paket ändern sich ausschließlich `assets/app.mjs`, `assets/sw.js` und die Paketbeschreibung; ausführbares Backend bytegleich. Nach Freigabe veröffentlicht, keine produktive Migration und keine künstlichen Produktivdaten. Die eingefrorene Paketbeschreibung entspricht dem geprüften Code vor diesem ergänzenden Prüfbericht.
 
 Über den Lieferstopps steht „Kunde in dieser Tour suchen“. Ein Teil des Namens genügt; auch der zweite Name eines gemeinsamen Stopps wird gefunden. Groß- und Kleinschreibung spielen keine Rolle. „Suche löschen“ zeigt wieder alle Stopps. Keine Treffer werden ausdrücklich angezeigt. Die Suche gilt ausschließlich für die ausgewählte eigene Tour und funktioniert mit bereits geladenen Tourdaten auch offline.
 
@@ -12,4 +12,16 @@ Nur die Anzeige wird gefiltert. Gespeicherte Reihenfolge, Routenplanung, Päckch
 
 Mobil-Browserprüfung mit ausschließlich fiktiven Personen: Namens-/Zweitnamenssuche, kein Treffer und Zurücksetzen, unveränderte Reihenfolge und Summen, offene ausgeblendete Stopps verhindern Tourabschluss, Hintergrundabgleich mit Eingabefokus, Offline-Zustellabschluss samt späterer Übertragung, Tourwechsel und Ab-/Neuanmeldung.
 
-Keine Datenbankmigration und keine neuen Berechtigungen. Originalnachweise, verschlüsselte Offline-Datenbank und Warteschlangen, Schlüssel, Retention und EU-D1 bleiben bestehen. Neue Offline-App-Version `driver-search-20261209`. Veröffentlichung erst nach ausdrücklicher Betreiberfreigabe und frischer verschlüsselter Sicherung mit isoliertem Restore-Test.
+Keine Datenbankmigration und keine neuen Berechtigungen. Originalnachweise, verschlüsselte Offline-Datenbank und Warteschlangen, Schlüssel, Retention und EU-D1 bleiben bestehen. Neue Offline-App-Version `driver-search-20261209`. Veröffentlichung nach ausdrücklicher Betreiberfreigabe und frischer verschlüsselter Sicherung mit isoliertem Restore-Test erfolgt.
+
+## Kundensuche in der Fahrertour – 09.12.2026, aktueller Betriebsstand
+
+Nach ausdrücklicher Betreiberfreigabe „ja“ veröffentlicht: Code `856c4065d4c99babea47478eeb4f112653ef9875`; [GitHub-Gesamtprüfung 48327134092](https://github.com/Marienapotheke/marapo24-test/actions/runs/48327134092) erfolgreich mit 234 Prüfungen (36 Grundprüfungen, 17 Emulatorprüfungen, ein v3-Browserablauf, 146 Backend-/PDF-/Offlineprüfungen, 24 Sicherungs-/Restore-/Retentionsprüfungen und zehn Cloudflare-Browserabläufe). Zusätzlich lokal 216 Prüfungen mit fiktiven Daten erfolgreich; ein bestehender Browserablauf nach Startproblem isoliert erfolgreich wiederholt. Worker-Version `24c2dcd2-2608-4562-b7a0-aa2aad1c26a0`.
+
+Fahrer finden Kunden über „Kunde in dieser Tour suchen“ direkt über den Lieferstopps. Ein Teil des Namens oder zweiten Namens genügt; „Suche löschen“ zeigt wieder alle Stopps. Funktioniert auch mit bereits geladenen Offline-Tourdaten. Nur die Anzeige wird gefiltert: Reihenfolge, Gesamtbeträge, Päckchenzahl und die Prüfung auf offene Stopps bleiben vollständig erhalten. Suchtext bleibt bei Hintergrundabgleich und Übertragung erhalten und wird bei Tourwechsel oder Abmeldung gelöscht. [Bedienung und Prüfung](fahrer-kundensuche-2026-12-09.md).
+
+Keine Migration und keine Schemaänderung; ausführbares Backend bytegleich zum Live-Ausgangspaket. Originalnachweise, Unterschriften, Kundenprofile, Schlüssel, EU-D1, Retention sowie bestehende verschlüsselte Offline-Datenbank und Warteschlangen bleiben erhalten. Keine zusätzliche Kundendatenübertragung durch die lokale Suche.
+
+Verschlüsselte Betriebssicherung auf S1 vor Veröffentlichung um 15:56 Uhr und danach um 15:58 Uhr (Europe/Berlin), beide erfolgreich isoliert wiederhergestellt. Alle 3032 ursprünglichen Zustellnachweise, 152 Marien-Abrechnungen, 3 Cusanus-Abrechnungen, 16 Zustellkorrekturen, 7 Fahrerzuordnungsnachweise, 1 Kilometerkorrekturen und 1 Kundenfotoarchive bytegenau erhalten. Historien von 189 abgeschlossenen Stopps erhalten. 29 öffentliche Dateien entsprechen dem geprüften Paket; 31 unangemeldete API-Zugriffe gesperrt. Gesamtes Schema, Schlüsselbindungen, Live-Einstellungen, EU-D1 und Aufbewahrungszeitplan unverändert. Keine künstlichen Produktivdatensätze angelegt; main/v3 unverändert, kein Merge.
+
+Neue vollständige Offline-App-Version `driver-search-20261209`. Nach dieser Veröffentlichung einmal laufende Eingaben speichern, ausstehende Vorgänge vollständig übertragen, alle MARAPO24-Fenster schließen und im WLAN neu öffnen. Vor Abfahrt „Für Funklöcher vorbereitet“ prüfen. Browserdaten nicht löschen.
