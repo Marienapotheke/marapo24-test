@@ -1,5 +1,11 @@
 # MARAPO24 – freigegebener Betriebsstand
 
+## Kundensuche in der Fahrertour – 09.12.2026, vorbereitet, noch nicht veröffentlicht
+
+Über den Lieferstopps nach Kundenname oder zweitem Namen suchen, auch mit bereits geladenen Offline-Tourdaten. „Suche löschen“ zeigt alle Stopps. Nur die Anzeige wird gefiltert; Reihenfolge, Gesamtbeträge, Päckchenzahl und die Prüfung auf offene Stopps bleiben vollständig erhalten. Suchtext bleibt bei Hintergrundabgleich erhalten und wird bei Tourwechsel oder Abmeldung gelöscht. [Bedienung und Prüfung](fahrer-kundensuche-2026-12-09.md).
+
+Live-Ausgangsstand lesend bestätigt: Worker `a4f79c52-a4b1-4c8e-85bc-6e675d5f5d96`, alle 29 öffentlichen Dateien entsprechen dem veröffentlichten Paket vom 07.12. Keine produktiven Datensätze gelesen oder verändert. Keine Migration. Veröffentlichung erst nach ausdrücklicher Betreiberfreigabe sowie frischer verschlüsselter Sicherung mit isoliertem Restore-Test.
+
 ## Offene Päckchen vor Tourstart anderen Touren zuordnen – 07.12.2026, aktueller Betriebsstand
 
 Nach ausdrücklicher Betreiberfreigabe „ja“ veröffentlicht: Code `91fefe42a118f54e2d739d85e480bdb04c6b3bd2`; [GitHub-Gesamtprüfung 47869220580](https://github.com/Marienapotheke/marapo24-test/actions/runs/47869220580) erfolgreich mit 233 Prüfungen (36 Grundprüfungen, 17 Emulatorprüfungen, ein v3-Browserablauf, 146 Backend-/PDF-/Offlineprüfungen, 24 Sicherungs-/Restore-/Retentionsprüfungen und neun Cloudflare-Browserabläufe). Zusätzlich lokal 215 Prüfungen mit fiktiven Daten erfolgreich. Worker-Version `a4f79c52-a4b1-4c8e-85bc-6e675d5f5d96`.
