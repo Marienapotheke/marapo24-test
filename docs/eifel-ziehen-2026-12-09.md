@@ -1,6 +1,6 @@
 # Eifel-Start, Rundfahrt und Stopps durch Ziehen verschieben – 09.12.2026
 
-Vorbereitet auf `test-geschuetzte-zustellnachweise`, noch nicht veröffentlicht.
+Veröffentlicht am 09.12.2026 nach ausdrücklicher Betreiberfreigabe auf `test-geschuetzte-zustellnachweise`. TomTom-Adapter bleibt separat und unveröffentlicht.
 
 ## Automatische Reihenfolge
 
@@ -24,6 +24,18 @@ Kein Anbieterwechsel und kein neues Abrechnungskonto. Betreiber wünscht dauerha
 
 Backendtests ausschließlich mit fiktiven Personen und Straßen sowie synthetischen Koordinaten: Andel/Lieser-Wahl anhand gezielt gegensätzlicher Fahrzeiten, bestätigter Ortsteil bei bereits gecachter Bernkastel-Kues-Adresse, fehlende/unklare Startpunkte, ausdrückliche Ausnahme, andere Touren, Rückkehr zur Apotheke, Anbieterfehler, Datenschutz und konkurrierende Änderungen. Mobil-Browserablauf mit echten Touch-Pointerereignissen: Ziehen, Abbruch, unveränderte nichttriviale Summen, abgeschlossener Originalnachweis, Suche/Offline-Sperre, verlorene Bestätigung und Eifel-Rückfrage mit beiden Entscheidungen.
 
-Keine Migration, keine Änderungen an Originalnachweisen oder Kundenprofilen, keine Änderung der verschlüsselten Offline-Datenbank oder Warteschlangen. Neue Offline-App-Version `eifel-drag-20261209`. Veröffentlichung erst nach ausdrücklicher Betreiberfreigabe, frischer verschlüsselter Sicherung mit isoliertem Restore-Test und erfolgreicher Gesamtprüfung.
+Keine Migration, keine Änderungen an Originalnachweisen oder Kundenprofilen, keine Änderung der verschlüsselten Offline-Datenbank oder Warteschlangen. Neue Offline-App-Version `eifel-drag-20261209`. Veröffentlichung nach ausdrücklicher Betreiberfreigabe, frischer verschlüsselter Sicherung mit isoliertem Restore-Test und erfolgreicher Gesamtprüfung erfolgt.
 
 Anbieterformat für den neuen Straßenvergleich anhand der [Geoapify Route Matrix-Dokumentation](https://apidocs.geoapify.com/docs/route-matrix/) geprüft. Zusätzliche Vergleiche zählen gegen das vorhandene kostenlose Kontingent.
+
+## Eifel-Start, Rückfahrt und Ziehen der Stopps – 09.12.2026, aktueller Betriebsstand
+
+Nach ausdrücklicher Betreiberfreigabe einschließlich „ich gebe dir für alles weitere die berechtigung und die freigabe“ veröffentlicht: Code `e6d37a1da6f76592583fc33a6feb6140f7c9a328`; [GitHub-Gesamtprüfung 48350821020](https://github.com/Marienapotheke/marapo24-test/actions/runs/48350821020) erfolgreich mit 240 Prüfungen (36 Grundprüfungen, 17 Emulatorprüfungen, ein v3-Browserablauf, 151 Backend-/PDF-/Offlineprüfungen, 24 Sicherungs-/Restore-/Retentionsprüfungen und elf Cloudflare-Browserabläufe). Zusätzlich lokal 222 Prüfungen mit fiktiven Daten erfolgreich. Worker-Version `711976c6-d7dd-4c7f-a49e-655cd4706be5`.
+
+Eifel beginnt bei der Automatik mit einem bestätigten offenen Stopp in Andel oder Lieser; bei mehreren entscheidet die geringere Straßenfahrzeit ab der Marienapotheke, bei Gleichstand die kürzere Strecke. Andel bei Eingabe „Bernkastel-Kues“ nur mit frisch bestätigtem Ortsteil. Fehlende/unklare Startpunkte erfordern ausdrücklich „Ohne Startregel sortieren“ oder Abbruch. Reguläre Touren berücksichtigen auch die Rückkehr zur Marienapotheke. Offene Stopps über eigenen Griff mit Finger, Stift oder Maus verschieben; Pfeile bleiben verfügbar. Während des Ziehens wird die Anzeige nicht durch Hintergrundabgleiche ersetzt; vor dem Speichern erfolgt erneut ein Abgleich. Unbestätigte Speicherung wird ausdrücklich angezeigt und der Serverstand erneut abgefragt. [Details und Anbieterprüfung](eifel-ziehen-2026-12-09.md).
+
+Kein Anbieterwechsel und keine Migration. TomTom-Freemium-Konto vom Betreiber eingerichtet und laufender kostenloser Tarif beobachtet; vorhandener automatisch angelegter Schlüssel hat laut Schlüsselübersicht kein Ablaufdatum. Die Browserkopie lieferte keinen nutzbaren vollständigen Schlüssel. Daher keine echte TomTom-Abfrage und keine Übertragung echter Lieferdaten an TomTom. Separater Adapter nur mit fiktiven Antworten vorbereitet und noch nicht in den Worker eingebunden. Google-Abrechnung weiterhin ausgeschlossen.
+
+Verschlüsselte Betriebssicherung auf S1 vor Veröffentlichung um 17:51 Uhr und danach um 17:53 Uhr (Europe/Berlin), beide erfolgreich isoliert wiederhergestellt. Alle 3048 ursprünglichen Zustellnachweise, 152 Marien-Abrechnungen, 3 Cusanus-Abrechnungen, 17 Zustellkorrekturen, 8 Fahrerzuordnungsnachweise, 1 Kilometerkorrekturen und 1 Kundenfotoarchive bytegenau erhalten. Historien von 191 abgeschlossenen Stopps erhalten. 30 öffentliche Dateien entsprechen dem geprüften Paket; 31 unangemeldete API-Zugriffe gesperrt. Gesamtes Schema, Schlüsselbindungen, Live-Einstellungen, EU-D1 und Aufbewahrungszeitplan unverändert. Keine künstlichen Produktivdatensätze angelegt; main/v3 unverändert, kein Merge.
+
+Neue vollständige Offline-App-Version `eifel-drag-20261209`. Nach dieser Veröffentlichung einmal laufende Eingaben speichern, ausstehende Vorgänge vollständig übertragen, alle MARAPO24-Fenster schließen und im WLAN neu öffnen. Vor Abfahrt „Für Funklöcher vorbereitet“ prüfen. Browserdaten nicht löschen.
