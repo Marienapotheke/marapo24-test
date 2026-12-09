@@ -1,3 +1,4 @@
+import {selectEifelStart} from './eifel-start.mjs';
 import {packageTransferTargets,transferPackage} from './package-transfer.mjs';
 import {releaseEmptyTour} from './release-empty-tour.mjs';
 import {regularName,namedRegularTour,preparedRegular} from './regular-tour-links.mjs';
@@ -937,16 +938,16 @@ async function Zt(e, t) {
   return n.ok || a("unavailable", "Kartenberechnung nicht best\xE4tigt. Bitte manuell sortieren."), n.json();
 }
 __name(Zt, "Zt");
-async function Xt(e, t, n, allowSuggestions=false) {
+async function Xt(e, t, n, allowSuggestions=false, needDistrict=false) {
   let i = Xe(["city-checked-v3", H(t.street), t.postalCode, H(t.city)]), r = await Le(e, "SELECT * FROM address_locations WHERE id=?", i);
-  if (r) return r;
+  if (r && !needDistrict) return r;
   await Yt(e, 1);
   let o = new URL("https://api-eu.geoapify.com/v1/geocode/search");
   o.searchParams.set("text", t.street + ", " + t.postalCode + " " + t.city + ", Deutschland"), o.searchParams.set("filter", "countrycode:de"), o.searchParams.set("limit", "5"), o.searchParams.set("apiKey", n);
   let s = await Zt(o), d, parsedAddress=recoveredSplitStreet(t.street), c=parsedAddress.number, l=Kt(parsedAddress.street);
   d = s.features?.slice(0,5).map(f=>f?.properties).find(p=>p && Number.isFinite(p.lat) && Number.isFinite(p.lon) && p.lat>=-90 && p.lat<=90 && p.lon>=-180 && p.lon<=180 && p.postcode===t.postalCode && Fr(t.city,p) && Kt(p.street)===l && (!c || recoveredHouseNumber(p.housenumber)===c));
   if(!d && allowSuggestions){const proposals=recoveredAddressSuggestions(s.features,t);throw Object.assign(new ce.default.PolicyError("failed-precondition","Die Karte konnte die Lieferadresse einschließlich Hausnummer nicht eindeutig bestätigen. "+(proposals.length?"Bitte Vorschläge prüfen oder manuell sortieren.":"Keine passenden Kartenfunde vorhanden. Die eingegebene Anschrift bleibt erhalten; bitte manuell sortieren.")),{addressSuggestions:proposals});}
-  return (!d || !Number.isFinite(d.lat) || !Number.isFinite(d.lon) || d.lat < -90 || d.lat > 90 || d.lon < -180 || d.lon > 180 || d.postcode !== t.postalCode || !Fr(t.city, d) || Kt(d.street) !== l || c && recoveredHouseNumber(d.housenumber) !== c) && a("failed-precondition", "Eine Lieferadresse ist auf der Karte nicht eindeutig. Bitte Adresse pr\xFCfen oder manuell sortieren."), await e.prepare("INSERT OR IGNORE INTO address_locations VALUES (?,?,?,?,?)").bind(i, d.lat, d.lon, "Geoapify / OpenStreetMap", (/* @__PURE__ */ new Date()).toISOString()).run(), { lat: d.lat, lon: d.lon };
+  return (!d || !Number.isFinite(d.lat) || !Number.isFinite(d.lon) || d.lat < -90 || d.lat > 90 || d.lon < -180 || d.lon > 180 || d.postcode !== t.postalCode || !Fr(t.city, d) || Kt(d.street) !== l || c && recoveredHouseNumber(d.housenumber) !== c) && a("failed-precondition", "Eine Lieferadresse ist auf der Karte nicht eindeutig. Bitte Adresse pr\xFCfen oder manuell sortieren."), await e.prepare("INSERT OR IGNORE INTO address_locations VALUES (?,?,?,?,?)").bind(i, d.lat, d.lon, "Geoapify / OpenStreetMap", (/* @__PURE__ */ new Date()).toISOString()).run(), { lat: d.lat, lon: d.lon, ...(needDistrict?{districtProperties:Object.fromEntries(["suburb","district","village","quarter","city","town"].map(key=>[key,d[key]]))}:{}) };
 }
 __name(Xt, "Xt");
 async function qt(e, t, n, i, r) {
@@ -965,7 +966,7 @@ async function qt(e, t, n, i, r) {
     let m = await Le(o, "SELECT data FROM stops WHERE tour_id=? AND id=? AND status='offen'", t.tourId, I(t.stopId));
     return m || a("failed-precondition", "Stopp wurde inzwischen ge\xE4ndert."), await Xt(o, JSON.parse(m.data), r.GEOAPIFY_API_KEY,true), { prepared: true };
   }
-  R(t, ["tourId", "baseRevision", "ignoredStopIds"]), await Ve(o, n, t.tourId, i), (!Number.isSafeInteger(t.baseRevision) || t.baseRevision < 0) && a("invalid-argument", "Tourversion pr\xFCfen."), (typeof r.GEOAPIFY_API_KEY != "string" || r.GEOAPIFY_API_KEY.length < 10) && a("failed-precondition", "Kostenlose Kartenberechnung wird noch eingerichtet. Manuelle Reihenfolge und Google Maps sind bereits verf\xFCgbar.");
+  R(t, ["tourId", "baseRevision", "ignoredStopIds", "allowEifelWithoutStart"]);if(t.allowEifelWithoutStart!==undefined&&typeof t.allowEifelWithoutStart!=="boolean")a("invalid-argument","Eifel-Startentscheidung prüfen.");const routeTour=await Ve(o,n,t.tourId,i); (!Number.isSafeInteger(t.baseRevision) || t.baseRevision < 0) && a("invalid-argument", "Tourversion pr\xFCfen."), (typeof r.GEOAPIFY_API_KEY != "string" || r.GEOAPIFY_API_KEY.length < 10) && a("failed-precondition", "Kostenlose Kartenberechnung wird noch eingerichtet. Manuelle Reihenfolge und Google Maps sind bereits verf\xFCgbar.");
   let s = (await o.prepare("SELECT id,data FROM stops WHERE tour_id=? AND status='offen' ORDER BY created_at,id LIMIT 81").bind(t.tourId).all()).results;
   s.length < 2 && a("failed-precondition", "Mindestens zwei offene Stopps erforderlich."), s.length > 80 && a("resource-exhausted", "Diese Tour bitte in kleineren Abschnitten oder manuell sortieren.");
   const ignored=t.ignoredStopIds===undefined?[]:t.ignoredStopIds;if(!Array.isArray(ignored)||ignored.length>80||new Set(ignored).size!==ignored.length||ignored.some(id=>typeof id!=="string"||!s.some(stop=>stop.id===id)))a("invalid-argument","Ausgelassene Stopps prüfen: nur offene Stopps dieser Tour auswählen.");
@@ -983,15 +984,18 @@ async function qt(e, t, n, i, r) {
   if(allStops.some((stop,index)=>!ignoredSet.has(stop.id)&&!allLocations[index]))a("failed-precondition","Lieferadressen bitte zuerst für die Berechnung vorbereiten; nicht gefundene Adressen ausdrücklich auslassen.");
   s=allStops.filter(stop=>!ignoredSet.has(stop.id));E=allLocations.filter((_,index)=>!ignoredSet.has(allStops[index].id));
   const snapshot=allStops.map(({id,data})=>({id,data})),manualStopIds=manualStops.map(stop=>stop.id);
+  const firstChoice=await selectEifelStart({reject:a,tour:routeTour,rows:s,positions:E,allowWithoutStart:t.allowEifelWithoutStart,resolveDistrict:data=>Xt(o,data,r.GEOAPIFY_API_KEY,false,true),depot:()=>Xt(o,Lr,r.GEOAPIFY_API_KEY),credits:amount=>Yt(o,amount),request:async(endpoint,payload)=>{const url=new URL('https://api-eu.geoapify.com/v1/'+endpoint);url.searchParams.set('apiKey',r.GEOAPIFY_API_KEY);return Zt(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});}});
   if(s.length<2)return {...await Vt(o,n,i,{tourId:t.tourId,baseRevision:t.baseRevision,stopIds:[...s,...manualStops].map(stop=>stop.id)},snapshot,manualStopIds),manualStopIds,sortedCount:s.length,calculated:false};
-  let p = await Xt(o, Lr, r.GEOAPIFY_API_KEY), g = (s.length + 1) * Math.min(s.length + 1, 10);
+  const fixed=firstChoice?s[firstChoice.index]:null,routeStops=fixed?s.filter((_,index)=>index!==firstChoice.index):s,routeLocations=fixed?E.filter((_,index)=>index!==firstChoice.index):E;
+  const roundTrip=!!routeTour.regular_type||!!regularName(routeTour.type),depot=roundTrip||!fixed?await Xt(o,Lr,r.GEOAPIFY_API_KEY):null,points=routeStops.length+(fixed&&roundTrip?2:1);
+  let p = fixed?E[firstChoice.index]:depot, g = points * Math.min(points, 10);
   await Yt(o, g);
   let h = new URL("https://api-eu.geoapify.com/v1/routeplanner");
   h.searchParams.set("apiKey", r.GEOAPIFY_API_KEY);
-  let v = { mode: "drive", agents: [{ start_location: [p.lon, p.lat] }], jobs: E.map((m, A) => ({ id: String(A), location: [m.lon, m.lat] })) }, _ = await Zt(h, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }), T = _.features?.[0]?.properties?.actions;
+  let v = { mode: "drive", agents: [{ start_location: [p.lon, p.lat], ...(roundTrip?{end_location:[depot.lon,depot.lat]}:{}) }], jobs: routeLocations.map((m, A) => ({ id: String(A), location: [m.lon, m.lat] })) }, _ = await Zt(h, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }), T = _.features?.[0]?.properties?.actions;
   (_.features?.length !== 1 || _.features[0].properties.agent_index !== void 0 && _.features[0].properties.agent_index !== 0 || _.properties?.issues?.unassignedJobs?.length) && a("unavailable", "Kartenanbieter konnte nicht alle Stopps zuordnen. Reihenfolge bleibt erhalten.");
   let S = T?.filter((m) => Number.isInteger(m.job_index)).map((m) => m.job_index);
-  return (!S || S.length !== s.length || new Set(S).size !== s.length || S.some((m) => m < 0 || m >= s.length)) && a("unavailable", "Kartenanbieter lieferte keine vollst\xE4ndige Reihenfolge. Vorige Reihenfolge bleibt erhalten."), T.some((m) => Number.isInteger(m.job_index) && m.job_id !== void 0 && m.job_id !== String(m.job_index)) && a("unavailable", "Kartenanbieter lieferte widerspr\xFCchliche Stoppnummern. Reihenfolge bleibt erhalten."), { ...await Vt(o, n, i, { tourId: t.tourId, baseRevision: t.baseRevision, stopIds: [...S.map((m) => s[m].id),...manualStopIds] }, snapshot, manualStopIds), manualStopIds, sortedCount:s.length, calculated:true, attribution: "Geoapify / OpenStreetMap", distance: _.features[0].properties.distance, time: _.features[0].properties.time };
+  return (!S || S.length !== routeStops.length || new Set(S).size !== routeStops.length || S.some((m) => m < 0 || m >= routeStops.length)) && a("unavailable", "Kartenanbieter lieferte keine vollst\xE4ndige Reihenfolge. Vorige Reihenfolge bleibt erhalten."), T.some((m) => Number.isInteger(m.job_index) && m.job_id !== void 0 && m.job_id !== String(m.job_index)) && a("unavailable", "Kartenanbieter lieferte widerspr\xFCchliche Stoppnummern. Reihenfolge bleibt erhalten."), { ...await Vt(o, n, i, { tourId: t.tourId, baseRevision: t.baseRevision, stopIds: [...(fixed?[fixed.id]:[]),...S.map((m) => routeStops[m].id),...manualStopIds] }, snapshot, manualStopIds), manualStopIds, sortedCount:s.length, calculated:true, ...(firstChoice?{firstStopCity:firstChoice.city}:{}), attribution: "Geoapify / OpenStreetMap", ...(fixed?{}:{distance: _.features[0].properties.distance, time: _.features[0].properties.time}) };
 }
 __name(qt, "qt");
 var L = /* @__PURE__ */ __name((e, t, ...n) => e.prepare(t).bind(...n).first(), "L");
@@ -1289,7 +1293,7 @@ var Nn = { async scheduled(e, t) {
     return Response.json({ data: s.data }, { headers: d });
   } catch (r) {
     let o = r instanceof ce.default.PolicyError ? r.code : "unavailable";
-    return Response.json({ error: { code: o, message: r instanceof ce.default.PolicyError ? r.message : "Vorgang nicht best\xE4tigt. Daten bleiben auf dem Ger\xE4t. Bitte sp\xE4ter erneut versuchen.", ...(r instanceof ce.default.PolicyError&&Array.isArray(r.addressSuggestions)?{addressSuggestions:r.addressSuggestions}:{}) } }, { status: o === "unauthenticated" ? 401 : o === "permission-denied" ? 403 : o === "already-exists" ? 409 : o === "not-found" ? 404 : o === "unavailable" ? 503 : o === "resource-exhausted" ? 429 : 400, headers: { "Cache-Control": "no-store" } });
+    return Response.json({ error: { code: o, message: r instanceof ce.default.PolicyError ? r.message : "Vorgang nicht best\xE4tigt. Daten bleiben auf dem Ger\xE4t. Bitte sp\xE4ter erneut versuchen.", ...(r instanceof ce.default.PolicyError&&Array.isArray(r.addressSuggestions)?{addressSuggestions:r.addressSuggestions}:{}), ...(r instanceof ce.default.PolicyError&&r.eifelStartRequired===true?{eifelStartRequired:true}:{}) } }, { status: o === "unauthenticated" ? 401 : o === "permission-denied" ? 403 : o === "already-exists" ? 409 : o === "not-found" ? 404 : o === "unavailable" ? 503 : o === "resource-exhausted" ? 429 : 400, headers: { "Cache-Control": "no-store" } });
   }
 } };
 export {

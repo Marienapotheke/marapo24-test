@@ -1,5 +1,11 @@
 # MARAPO24 – freigegebener Betriebsstand
 
+## Eifel-Start, Rückfahrt und Ziehen der Stopps – 09.12.2026, vorbereitet, noch nicht veröffentlicht
+
+Eifel beginnt bei der Automatik mit einem bestätigten offenen Stopp in Andel oder Lieser; bei mehreren entscheidet die geringere Straßenfahrzeit ab der Marienapotheke. Andel bei Eingabe „Bernkastel-Kues“ nur mit frisch bestätigtem Ortsteil. Fehlende/unklare Startpunkte erfordern ausdrücklich „Ohne Startregel sortieren“ oder Abbruch. Reguläre Touren berücksichtigen auch die Rückkehr zur Marienapotheke. Offene Stopps über eigenen Griff mit Finger, Stift oder Maus verschieben; Pfeile bleiben verfügbar. Bestehende Berechtigungs-, Offline-/Warteschlangen- und Versionsschutzregeln gelten weiter. [Details und Anbieterprüfung](eifel-ziehen-2026-12-09.md).
+
+Kein Anbieterwechsel und kein neues Abrechnungskonto. Betreiber lehnt Google-Abrechnung ab; TomTom Freemium als möglicher künftiger Vergleich geprüft. Keine produktive Migration und keine Veröffentlichung dieser Änderungen. Live bleibt die Kundensuche vom 09.12.; Originalarchive, Schlüssel, EU-D1, Retention und verschlüsselte Offline-Daten bleiben erhalten.
+
 ## Kundensuche in der Fahrertour – 09.12.2026, aktueller Betriebsstand
 
 Nach ausdrücklicher Betreiberfreigabe „ja“ veröffentlicht: Code `856c4065d4c99babea47478eeb4f112653ef9875`; [GitHub-Gesamtprüfung 48327134092](https://github.com/Marienapotheke/marapo24-test/actions/runs/48327134092) erfolgreich mit 234 Prüfungen (36 Grundprüfungen, 17 Emulatorprüfungen, ein v3-Browserablauf, 146 Backend-/PDF-/Offlineprüfungen, 24 Sicherungs-/Restore-/Retentionsprüfungen und zehn Cloudflare-Browserabläufe). Zusätzlich lokal 216 Prüfungen mit fiktiven Daten erfolgreich; ein bestehender Browserablauf nach Startproblem isoliert erfolgreich wiederholt. Worker-Version `24c2dcd2-2608-4562-b7a0-aa2aad1c26a0`.
