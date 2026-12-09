@@ -4,6 +4,8 @@
 
 Über den Lieferstopps nach Kundenname oder zweitem Namen suchen, auch mit bereits geladenen Offline-Tourdaten. „Suche löschen“ zeigt alle Stopps. Nur die Anzeige wird gefiltert; Reihenfolge, Gesamtbeträge, Päckchenzahl und die Prüfung auf offene Stopps bleiben vollständig erhalten. Suchtext bleibt bei Hintergrundabgleich erhalten und wird bei Tourwechsel oder Abmeldung gelöscht. [Bedienung und Prüfung](fahrer-kundensuche-2026-12-09.md).
 
+Code `856c4065d4c99babea47478eeb4f112653ef9875`, [GitHub-Gesamtprüfung 48327134092](https://github.com/Marienapotheke/marapo24-test/actions/runs/48327134092) mit 234 Prüfungen erfolgreich. Lokal 216 Prüfungen erfolgreich, davon ein bestehender Browserablauf nach Startproblem isoliert wiederholt. Veröffentlichungspaket mit 31 Dateien eingefroren; Backend bytegleich zum Live-Paket. Keine Veröffentlichung erfolgt.
+
 Live-Ausgangsstand lesend bestätigt: Worker `a4f79c52-a4b1-4c8e-85bc-6e675d5f5d96`, alle 29 öffentlichen Dateien entsprechen dem veröffentlichten Paket vom 07.12. Keine produktiven Datensätze gelesen oder verändert. Keine Migration. Veröffentlichung erst nach ausdrücklicher Betreiberfreigabe sowie frischer verschlüsselter Sicherung mit isoliertem Restore-Test.
 
 ## Offene Päckchen vor Tourstart anderen Touren zuordnen – 07.12.2026, aktueller Betriebsstand
