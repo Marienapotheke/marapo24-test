@@ -1,0 +1,11 @@
+import {cashByPharmacy} from './payment.mjs';import {localTimestamp} from './tour-workflow.mjs';
+export function installCusanusControls({get,open,view,download}){
+ function render(){const g=get();for(const t of g.state.tours){if(t.status!=='finished')continue;const root=g.role==='office'?document.querySelector('[data-cash-tour="'+t.id+'"]'):g.role==='driver'&&g.selected===t.id?document.getElementById('driverCash'):null;if(!root)continue;const line=root.querySelector('[data-cash-origin="Cusanus-Apotheke"]');if(!line)continue;
+  if(g.role==='office'){const marien=root.querySelector('[data-cash-origin="Marienapotheke"]'),section=document.createElement('section');section.className='pharmacy-marien';while(line.nextSibling)section.append(line.nextSibling);if(marien&&section.childNodes.length)marien.after(section);const sign=section.querySelector('[data-office-settle]');if(sign)sign.textContent='Abrechnung unterschreiben';}
+  const amount=cashByPharmacy(g.state.stops[t.id]||[]).find(x=>x.origin==='Cusanus-Apotheke').cents;if(amount<=0&&!t.cusanusSettlement)continue;
+  const section=document.createElement('section');section.className='pharmacy-cusanus';section.dataset.cusanusTour=t.id;const text=document.createElement('p');section.append(text);
+  if(t.cusanusSettlement){text.textContent='Abgerechnet durch '+t.cusanusSettlement.signerName+' · '+localTimestamp(t.cusanusSettlement.completedAt);if(g.role==='office')for(const [label,action] of [['Abrechnungsnachweis / PDF',download],['Unterschrift ansehen',view]]){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=()=>action(t.id,'Cusanus-Apotheke');section.append(b);}}
+  else{const pending=g.queue.some(q=>q.input.tourId===t.id);text.textContent=pending?'Für die Abrechnungsunterschrift zuerst alle Vorgänge und das Tourende übertragen.':'Cusanus-Apotheke: Abrechnung offen.';const b=document.createElement('button');b.type='button';b.dataset.signCusanus=t.id;b.textContent='Abrechnung unterschreiben';b.disabled=!navigator.onLine||g.syncing||pending;b.onclick=()=>open(t,g.state.stops[t.id]||[],'Cusanus-Apotheke');section.append(b);}
+  line.after(section);
+ }}return {render};
+}
