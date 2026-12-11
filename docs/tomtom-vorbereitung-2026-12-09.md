@@ -1,5 +1,7 @@
 # TomTom-Vergleich – vorbereitet, nicht live
 
+Fortsetzung am 11.12.2026: vorhandenen Schlüssel lokal übernommen, echte EU-API-Prüfungen mit fiktiven Daten erfolgreich. Aktuelle Einbindung und Prüfungen: [TomTom-Straßensortierung](tomtom-live-2026-12-11.md). Der nachfolgende Text dokumentiert den früheren Vorbereitungsstand vom 09.12.; der jeweils veröffentlichte Stand steht in `echtdatenfreigabe.md`.
+
 Betreiber hat am 09.12.2026 den kostenlosen Vergleich und weitere Arbeiten freigegeben. Keine Zahlungsdaten hinterlegen, kein Google-Abrechnungskonto. TomTom-Konto wurde vom Betreiber selbst registriert; Dashboard zeigt Freemium. Der automatisch vorhandene Schlüssel enthält Routing API, seine Detailansicht nennt kein Ablaufdatum. Keine neuen Schlüssel erzeugt, keine Berechtigungen verändert, kein Tarifupgrade und kein Geldvorgang.
 
 Die browserseitige Kopierfunktion lieferte über die verfügbare Bedienung keinen nutzbaren vollständigen Schlüssel. Es wurde kein Schlüssel im Chat ausgegeben, keine TomTom-Zugangsinformation in die produktive Konfiguration geschrieben und keine echte TomTom-Abfrage durchgeführt. Der vorübergehende lokale Übertragungsversuch wurde geschlossen; keine Daten an andere Internetdienste übermittelt. Für die Fortsetzung wird der vorhandene Schlüssel auf einem geschützten Weg benötigt. Kein neuer Schlüssel und keine Rotation nötig, sofern der vorhandene Zugang funktioniert.
