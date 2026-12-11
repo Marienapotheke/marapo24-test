@@ -1,5 +1,7 @@
 # MARAPO24 – freigegebener Betriebsstand
 
+Zusätzlich vorbereitet, **noch nicht live**: gemeinsames Startfenster für Fahrzeug, Handy und Startkilometer, damit fehlende Auswahlen nicht zum Löschen bereits eingegebener Kilometer führen. [Untersuchung und Prüfungen](tourstart-dialog-2026-12-11.md). Der nachfolgende veröffentlichte TomTom-Stand bleibt bis zur gesonderten Freigabe dieser Korrektur unverändert.
+
 ## TomTom-Straßensortierung – 11.12.2026, aktueller Betriebsstand
 
 Nach ausdrücklicher Betreiberfreigabe „gut dann bitte die TomTom-Anbindung weiter testen und wenn alles funktioniert live schalten, freigabe hast du“ veröffentlicht: Code `ecfa5148080c78a8e23f8527b0c8f3f4b46e5b89`; [GitHub-Gesamtprüfung 48742307318](https://github.com/Marienapotheke/marapo24-test/actions/runs/48742307318) erfolgreich mit 248 Prüfungen (36 Grundprüfungen, 17 Emulatorprüfungen, ein v3-Browserablauf, 159 Backend-/PDF-/Offlineprüfungen, 24 Sicherungs-/Restore-/Retentionsprüfungen und elf Cloudflare-Browserabläufe). Zusätzlich lokal 230 Prüfungen erfolgreich; bestehender Browserablauf nach Anpassung an die Anbieteranzeige isoliert erfolgreich. Worker-Version `adcfa5f7-00c3-4758-8d04-af0cc7e9d7c7`.
